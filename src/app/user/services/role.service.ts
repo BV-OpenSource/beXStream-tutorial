@@ -18,9 +18,9 @@ export class RoleService {
     const params = new HttpParams()
             .set('filter', '')
             .set('limit', '0')
-            .set('offset', '')
-            .set('sort', '')
-            .set('order', '');
+            .set('offset', '0')
+            .set('sort', 'name')
+            .set('order', 'ASC');
 
     return this.http.get<Role[]>(this.getAllUrl,  {params});
   }
