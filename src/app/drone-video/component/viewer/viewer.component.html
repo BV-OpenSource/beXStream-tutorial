@@ -2,6 +2,6 @@
 <div *ngIf="hasStream">
   <p>Drone {{selectedDrone.name}}</p>
   <!-- video stream -->
-  <app-video-stream></app-video-stream>
+  <app-video-stream [mountPoint]="selectedDrone.stream.mountPoint"></app-video-stream>
 </div>
 <p *ngIf="!hasStream">Looking for a drone with an active stream. If this takes too long, make sure that the drone sends a video stream. Then, refresh this page.</p>

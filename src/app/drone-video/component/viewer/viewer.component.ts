@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import {JanusService} from "../../../lib/services/janus.service";
 import {AssetService} from "../../../drone/services/asset.service";
 import {PaginatorDto} from "../../../lib/models/paginator.dto";
 import {Asset} from "../../../drone/models/asset";
@@ -17,7 +16,6 @@ export class ViewerComponent implements OnInit {
 
   constructor(
     private assetService: AssetService,
-    private janusService: JanusService,
   ) { }
 
   ngOnInit(): void {
@@ -32,7 +30,6 @@ export class ViewerComponent implements OnInit {
           if(asset.stream) {
             this.selectedDrone = asset;
             this.hasStream = true;
-            setTimeout( () => {this.janusService.watchJanusStream(asset.stream.mountPoint)}, 1000);
             // Nothing else to init, so we can just break here...
             break;
           }
