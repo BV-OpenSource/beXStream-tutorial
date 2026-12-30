@@ -4,7 +4,7 @@ import {JanusService} from "../../../../lib/services/janus.service";
 @Component({
   selector: 'app-video-stream',
   templateUrl: './video-stream.component.html',
-  styleUrls: ['./video-stream.component.css']
+  styleUrls: ['./video-stream.component.less']
 })
 export class VideoStreamComponent implements AfterViewInit, OnDestroy {
 

@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
+import { Observable } from 'rxjs';
 import { PaginatorDto } from 'src/app/lib/models/paginator.dto';
 import { Asset } from '../models/asset';
 import { Socket, SocketIoConfig } from 'ngx-socket-io';

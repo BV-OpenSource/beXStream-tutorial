@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { PaginatorDto } from 'src/app/lib/models/paginator.dto';
 import { UserService } from '../../services/user.service';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Role } from '../../models/role';
 import { User } from '../../models/user';
 import { RoleService } from '../../services/role.service';
@@ -27,7 +27,8 @@ export class UserListComponent implements OnInit {
     username: '',
     description: '',
     password: '',
-    email: ''
+    email: '',
+    role: [null, Validators.required]
   });
 
   editingUser: User = null;
@@ -64,19 +65,28 @@ export class UserListComponent implements OnInit {
     this.updateUserForm.patchValue({
       username: user.username,
       description: user.description,
+      password: ''
     });
   }
 
   updateUser() {
     const updateUserFormValues = this.updateUserForm.value;
-    this.editingUser.username = updateUserFormValues.username;
-    this.editingUser.description = updateUserFormValues.description;
-    this.editingUser.password = updateUserFormValues.password;
+    const updatedUser: User = {
+      ...this.editingUser,
+      username: updateUserFormValues.username,
+      description: updateUserFormValues.description
+    };
+    if (updateUserFormValues.password) {
+      // Send the hash only for a new password. An empty hash erases the current password.
+      updatedUser.hash = updateUserFormValues.password;
+    }
 
     this.userService
-      .update(this.editingUser)
+      .update(updatedUser)
       .subscribe((user) => {
-        alert(`${user.username} has benn successfully updated!`);
+        alert(`${user.username} has been successfully updated!`);
+        this.editingUser = null;
+        this.updateUserForm.reset();
         this.listUsers();
       });
   }
@@ -85,7 +95,7 @@ export class UserListComponent implements OnInit {
     this.userService
       .delete(user)
       .subscribe(result => {
-        alert(`${user.username} has benn successfully deleted!`);
+        alert(`${user.username} has been successfully deleted!`);
         this.listUsers();
       });
   }
@@ -99,7 +109,7 @@ export class UserListComponent implements OnInit {
     newUser.description = createUserFormValues.description;
     newUser.hash = createUserFormValues.password;
     newUser.email = createUserFormValues.email;
-    newUser.roles = [this.roles[0]];
+    newUser.roles = [createUserFormValues.role];
 
     this.userService
       .register(newUser)

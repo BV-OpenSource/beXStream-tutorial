@@ -10,7 +10,7 @@
         <tr *ngFor="let user of users">
             <td>{{ user.username }}</td>
             <td>{{ user.description }}</td>
-            <td>{{ user.roles[0].name }}</td>
+            <td><span *ngFor="let role of user.roles">{{ role.name }} </span></td>
             <td>
                 <button (click)="editUser(user)">Edit</button>
                 <button (click)="deleteUser(user)">Delete</button>
@@ -26,27 +26,27 @@
 <form [formGroup]="updateUserForm" (ngSubmit)="updateUser()">
 
     <div>
-        <label for="username">
+        <label for="update-username">
             Username
         </label>
-        <input id="username" type="text" formControlName="username">
+        <input id="update-username" type="text" formControlName="username">
     </div>
 
     <div>
-        <label for="description">
+        <label for="update-description">
             Description
         </label>
-        <input id="description" type="text" formControlName="description">
+        <input id="update-description" type="text" formControlName="description">
     </div>
 
     <div>
-        <label for="password">
+        <label for="update-password">
             Password
         </label>
-        <input id="password" type="password" formControlName="password">
+        <input id="update-password" type="password" formControlName="password">
     </div>
 
-    <button class="button" type="submit">Update</button>
+    <button class="button" type="submit" [disabled]="!editingUser">Update</button>
 
 </form>
 
@@ -57,33 +57,43 @@
 <form [formGroup]="createUserForm" (ngSubmit)="createUser()">
 
     <div>
-        <label for="username">
+        <label for="create-username">
             Username
         </label>
-        <input id="username" type="text" formControlName="username">
+        <input id="create-username" type="text" formControlName="username">
     </div>
 
     <div>
-        <label for="description">
+        <label for="create-description">
             Description
         </label>
-        <input id="description" type="text" formControlName="description">
+        <input id="create-description" type="text" formControlName="description">
     </div>
 
     <div>
-        <label for="email">
+        <label for="create-email">
             E-mail
         </label>
-        <input id="e-mail" type="text" formControlName="email">
+        <input id="create-email" type="text" formControlName="email">
     </div>
 
     <div>
-        <label for="password">
+        <label for="create-password">
             Password
         </label>
-        <input id="password" type="password" formControlName="password">
+        <input id="create-password" type="password" formControlName="password">
     </div>
 
-    <button class="button" type="submit">Create</button>
+    <div>
+        <label for="create-role">
+            Role
+        </label>
+        <select id="create-role" formControlName="role">
+            <option [ngValue]="null" disabled>Select a role</option>
+            <option *ngFor="let role of roles" [ngValue]="role">{{ role.name }}</option>
+        </select>
+    </div>
+
+    <button class="button" type="submit" [disabled]="createUserForm.invalid">Create</button>
 
 </form>

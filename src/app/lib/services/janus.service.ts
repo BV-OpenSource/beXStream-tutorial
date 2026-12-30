@@ -28,7 +28,6 @@ export class JanusService {
             urls: [environment.coturnUrl],
           }]
         },
-        iceTransportPolicy: 'relay',
       },
     });
   }

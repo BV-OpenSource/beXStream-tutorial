@@ -7,11 +7,11 @@ import {Asset} from "../../../drone/models/asset";
 @Component({
   selector: 'app-viewer',
   templateUrl: './viewer.component.html',
-  styleUrls: ['./viewer.component.css']
+  styleUrls: ['./viewer.component.less']
 })
 export class ViewerComponent implements OnInit {
 
-  paginator: PaginatorDto = new PaginatorDto();
+  paginator: PaginatorDto = new PaginatorDto('', 0); // 0 gets all the drones
   hasStream = false;
   selectedDrone: Asset;
 

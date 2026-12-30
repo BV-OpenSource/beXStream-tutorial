@@ -51,7 +51,7 @@ export class LoginComponent implements OnInit {
           }
         },
         error: (err) => {
-          alert(`Error on login. Please check the username and the password!.`);
+          alert(`Error on login. Check the username and the password. If they are correct, check the browser console for a network error.`);
         }
       });
   }
