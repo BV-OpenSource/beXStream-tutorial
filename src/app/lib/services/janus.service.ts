@@ -14,7 +14,8 @@ export class JanusService {
   connection: any; // Holds the connection to Janus
   videoStopped: boolean; // Used to maintain status of a video stream. You may want to change to an array if you want to have multiple streams
   currentWatch: number | null; // Current streaming being watched
-
+  private initialization: Promise<void>;
+  private closing: Promise<void>;
 
   constructor() {
     this.janusClient = new this.Janus.Client(this.janusPath, {
@@ -28,7 +29,6 @@ export class JanusService {
             urls: [environment.coturnUrl],
           }]
         },
-        iceTransportPolicy: 'relay',
       },
     });
   }
@@ -48,70 +48,63 @@ export class JanusService {
   }
 
   // creates a Janus session
-  createConnection(videoViewer: ElementRef<HTMLVideoElement>) {
+  createConnection(videoViewer: ElementRef<HTMLVideoElement>): Promise<void> {
     this.videoElement = videoViewer;
-    if (!this.connection) {
-      this.janusClient.createConnection().then((connection: any) => {
+    if (!this.initialization) {
+      this.initialization = Promise.resolve(this.janusClient.createConnection()).then((connection: any) => {
         this.connection = connection;
         console.log('New connection', this.connection);
-        this.connection.createSession().then((session: any) => {
-          session.attachPlugin('janus.plugin.streaming').then((streaming: any) => {
-            this.streaming = streaming;
-            console.log('Streaming plugin', this.streaming);
-            this.streaming.on('pc:track:remote', (event: any) => {
-              console.log('Remote event', event);
-              const pc = event.target;
-              if (pc) {
-                pc.iceconnectionstatechange = (e: any) => {
-                  console.log('iceconnectionstatechange', e);
-                  if (pc.iceConnectionState === 'failed') {
-                    pc.restartIce();
-                  }
-                };
+        return connection.createSession();
+      }).then((session: any) => {
+        return session.attachPlugin('janus.plugin.streaming');
+      }).then((streaming: any) => {
+        this.streaming = streaming;
+        console.log('Streaming plugin', this.streaming);
+        this.streaming.on('pc:track:remote', (event: any) => {
+          console.log('Remote event', event);
+          const pc = event.target;
+          if (pc) {
+            pc.iceconnectionstatechange = (e: any) => {
+              console.log('iceconnectionstatechange', e);
+              if (pc.iceConnectionState === 'failed') {
+                pc.restartIce();
               }
-              if (this.videoElement && this.videoElement.nativeElement) {
-                const vid = this.videoElement.nativeElement;
-                console.log('Attach Video');
-                this.attachMediaStream(vid, event.streams[0]);
-              }
-            });
-            // ACK from Janus after stream is stopped
-            this.streaming.on('message', (event: any) => {
-              if (!this.videoStopped && event._plainMessage.janus === 'hangup') {
-                console.log('Hangup Event', event._plainMessage.janus);
-                this.videoStopped = true;
-              }
-            });
-            // ACK from Janus when Asset disconnects
-            this.streaming.on('detach', (event: any) => {
-              if (!this.videoStopped && event._plainMessage.janus === 'hangup') {
-                console.log('Detach Event', event._plainMessage.janus);
-                this.videoStopped = true;
-              }
-            });
-          });
+            };
+          }
+          if (this.videoElement && this.videoElement.nativeElement) {
+            const vid = this.videoElement.nativeElement;
+            console.log('Attach Video');
+            this.attachMediaStream(vid, event.streams[0]);
+          }
         });
-      }, ((error: any) => {
-        console.log('Error connecting janus', error);
-      }
-      ));
-    } else {
-      if (this.streaming) {
-        console.log('Streaming plugin already created');
-      }
-    }
-  }
-
-  // obtain the stream link, requested by the watch method
-  watchJanusStream(streamID: number) {
-    const callback = () => {
-      this.streaming.watch(streamID).then(() => {
-        this.currentWatch = streamID;
-      }).catch((error: any) => {
-        console.log('Janus:error: Attempt to watch', error);
+        // ACK from Janus after stream is stopped
+        this.streaming.on('message', (event: any) => {
+          if (!this.videoStopped && event._plainMessage.janus === 'hangup') {
+            console.log('Hangup Event', event._plainMessage.janus);
+            this.videoStopped = true;
+          }
+        });
+        this.streaming.on('detach', () => {
+          this.videoStopped = true;
+        });
       });
-    };
-    setTimeout(callback, 50);
+    }
+    return this.initialization;
   }
 
+  watchJanusStream(streamID: number): Promise<void> {
+    return Promise.resolve(this.streaming.watch(streamID)).then(() => {
+      this.currentWatch = streamID;
+    });
+  }
+
+  closeConnection(): Promise<void> {
+    this.videoElement = undefined;
+    if (!this.closing) {
+      this.closing = (this.initialization || Promise.resolve())
+        .catch(() => undefined)
+        .then(() => this.connection ? this.connection.close() : undefined);
+    }
+    return this.closing;
+  }
 }

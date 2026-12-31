@@ -7,7 +7,6 @@ import { MissionDrone } from '../../models/missionDrone';
 import { Position } from '../../models/position';
 import { Velocity } from '../../models/velocity';
 import { AssetService } from '../../services/asset.service';
-import { JanusService } from "../../../lib/services/janus.service";
 
 @Component({
   selector: 'app-drone-list',
@@ -24,8 +23,7 @@ export class DroneListComponent implements OnInit, OnDestroy {
 
   DRONE_FE_MAX_SPEED = 3.0; // Drone Frontend Constant Default Value
 
-  constructor(private assetService: AssetService,
-              private janusService: JanusService,) { }
+  constructor(private assetService: AssetService) { }
 
   ngOnInit(): void {
     this.paginator.limit = 0;
@@ -68,11 +66,6 @@ export class DroneListComponent implements OnInit, OnDestroy {
   public selectAsset(selectedAsset: Asset) {
     this.selectedAsset = selectedAsset;
     this.selectedAsset.drone.md = new MissionDrone();
-    if(selectedAsset.stream) {
-      setTimeout( () => {
-        this.janusService.watchJanusStream(selectedAsset.stream.mountPoint)}, 1000);
-
-    }
     this.initSubscriptions();
   }
 
@@ -117,7 +110,7 @@ export class DroneListComponent implements OnInit, OnDestroy {
   }
 
   public moveDroneLeft() {
-    const vel: Velocity = { x: 0.0, y: 3.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 };
+    const vel: Velocity = { x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 };
     const droneDataVel = { msg: vel, assetName: this.selectedAsset.name, assetId: this.selectedAsset.id };
 
     vel.y = this.DRONE_FE_MAX_SPEED;
@@ -136,7 +129,7 @@ export class DroneListComponent implements OnInit, OnDestroy {
 
 
   public moveDroneForward() {
-    const vel: Velocity = { x: 0.0, y: 3.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 };
+    const vel: Velocity = { x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0 };
     const droneDataVel = { msg: vel, assetName: this.selectedAsset.name, assetId: this.selectedAsset.id };
 
     vel.x = this.DRONE_FE_MAX_SPEED;

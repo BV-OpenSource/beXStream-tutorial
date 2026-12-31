@@ -25,11 +25,11 @@ export class UserService {
   }
 
   public register(user: User): Observable<User> {
-    return this.http.put<User>(this.backendUserUrl, user);
+    return this.http.post<User>(this.backendUserUrl, user);
   }
 
   public update(user: User): Observable<User> {
-    return this.http.post<User>(`${this.backendUserUrl}/${user.id}`, user);
+    return this.http.put<User>(`${this.backendUserUrl}/${user.id}`, user);
   }
 
   public delete(user: User): Observable<User> {

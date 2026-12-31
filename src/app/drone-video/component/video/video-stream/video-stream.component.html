@@ -1,1 +1,2 @@
 <video class="rounded centered" style="width: 80%; max-width: 800px;" #videostream id="videostream"  [muted]="true" controls autoplay playsinline></video>
+<p *ngIf="streamError">Could not start the video stream. Check the browser console for details.</p>

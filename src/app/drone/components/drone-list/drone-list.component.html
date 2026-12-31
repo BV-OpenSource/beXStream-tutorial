@@ -49,7 +49,8 @@
               </tr>
           </tbody>
       </table>
-      <app-video-stream></app-video-stream>
+      <app-video-stream *ngIf="selectedAsset.stream" [mountPoint]="selectedAsset.stream.mountPoint"></app-video-stream>
+      <p *ngIf="!selectedAsset.stream">This drone has no video stream.</p>
     </div>
 
   <hr>
